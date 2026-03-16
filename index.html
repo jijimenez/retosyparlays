@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Retos y Parlays</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;500;600;700&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #0a0a0a; --bg2: #111111; --bg3: #1a1a1a; --bg4: #222222;
+  --border: rgba(255,255,255,0.07); --border2: rgba(255,255,255,0.14);
+  --accent: #E8A020; --accent2: #F0B840;
+  --accent-dim: rgba(232,160,32,0.12); --accent-dim2: rgba(232,160,32,0.25);
+  --green: #22c55e; --green-dim: rgba(34,197,94,0.12);
+  --red: #ef4444; --red-dim: rgba(239,68,68,0.12);
+  --yellow: #eab308; --yellow-dim: rgba(234,179,8,0.12);
+  --blue: #3b82f6; --blue-dim: rgba(59,130,246,0.12);
+  --text: #f0f0f0; --text2: #999; --text3: #666;
+  --font-display: 'Bebas Neue', sans-serif;
+  --font-ui: 'Barlow Condensed', sans-serif;
+  --font-body: 'Barlow', sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; }
+body { background: var(--bg); color: var(--text); font-family: var(--font-body); min-height: 100vh; overflow-x: hidden; }
+body::before {
+  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0.4;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+}
+/* HEADER */
+.header { background: var(--bg2); border-bottom: 1px solid var(--border); padding: 0 20px; position: sticky; top: 0; z-index: 100; }
+.header-inner { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; height: 64px; }
+.logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+.logo-svg-wrap { width: 48px; height: 48px; flex-shrink: 0; }
+.logo-text { display: flex; flex-direction: column; gap: 0; }
+.logo-title { font-family: var(--font-display); font-size: 22px; letter-spacing: 2px; color: var(--accent); line-height: 1; }
+.logo-tagline { font-family: var(--font-ui); font-size: 10px; letter-spacing: 3px; color: var(--text3); text-transform: uppercase; }
+.header-right { display: flex; align-items: center; gap: 10px; }
+/* LANG BUTTON */
+.lang-btn {
+  font-family: var(--font-ui); font-size: 12px; font-weight: 700; letter-spacing: 1.5px;
+  padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border2);
+  background: none; color: var(--text3); cursor: pointer; transition: all 0.15s; text-transform: uppercase;
+}
+.lang-btn:hover { border-color: var(--accent); color: var(--accent); }
+.user-pill {
+  display: flex; align-items: center; gap: 8px; background: var(--bg3);
+  border: 1px solid var(--border2); border-radius: 999px; padding: 5px 12px 5px 8px;
+  font-family: var(--font-ui); font-size: 13px; color: var(--text2); cursor: pointer;
+}
+.user-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text3); }
+/* BANNER */
+.top-banner { background: var(--bg2); border-bottom: 1px solid var(--border); overflow: hidden; height: 50px; position: relative; display: flex; align-items: center; justify-content: center; }
+.top-banner-text { font-family: var(--font-display); font-size: 20px; letter-spacing: 8px; color: var(--accent); opacity: 0.85; position: relative; z-index: 1; text-transform: uppercase; white-space: nowrap; }
+.top-banner-bg { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent, transparent 40px, rgba(232,160,32,0.03) 40px, rgba(232,160,32,0.03) 41px); }
+/* NAV */
+.nav-wrap { background: var(--bg2); border-bottom: 1px solid var(--border); position: sticky; top: 64px; z-index: 90; }
+.nav-inner { max-width: 1100px; margin: 0 auto; display: flex; overflow-x: auto; scrollbar-width: none; }
+.nav-inner::-webkit-scrollbar { display: none; }
+.nav-tab { font-family: var(--font-ui); font-size: 14px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; padding: 14px 20px; border: none; background: none; color: var(--text3); cursor: pointer; white-space: nowrap; border-bottom: 2px solid transparent; transition: color 0.2s, border-color 0.2s; }
+.nav-tab:hover { color: var(--text2); }
+.nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+.nav-tab .count { display: inline-block; font-size: 10px; background: var(--accent-dim); color: var(--accent); border-radius: 999px; padding: 1px 6px; margin-left: 6px; font-weight: 700; }
+/* MAIN */
+.main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 60px; position: relative; z-index: 1; }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+/* STATS */
+.stats-row { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin-bottom: 24px; }
+@media (max-width: 600px) { .stats-row { grid-template-columns: repeat(2,1fr); } }
+.stat-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; position: relative; overflow: hidden; }
+.stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; }
+.stat-card.s-total::before { background: var(--accent); }
+.stat-card.s-win::before { background: var(--green); }
+.stat-card.s-lose::before { background: var(--red); }
+.stat-card.s-balance::before { background: var(--blue); }
+.stat-label { font-family: var(--font-ui); font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--text3); margin-bottom: 6px; }
+.stat-val { font-family: var(--font-display); font-size: 32px; letter-spacing: 1px; line-height: 1; }
+.stat-val.win { color: var(--green); } .stat-val.lose { color: var(--red); }
+.stat-val.balance-pos { color: var(--green); } .stat-val.balance-neg { color: var(--red); } .stat-val.neutral { color: var(--accent); }
+/* SECTION */
+.section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
+.section-title { font-family: var(--font-display); font-size: 22px; letter-spacing: 2px; color: var(--text); }
+.section-title span { color: var(--accent); }
+/* FILTERS */
+.filter-row { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+.filter-btn { font-family: var(--font-ui); font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; padding: 5px 14px; border-radius: 999px; border: 1px solid var(--border2); background: none; color: var(--text3); cursor: pointer; transition: all 0.15s; }
+.filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+.filter-btn.active { background: var(--accent); border-color: var(--accent); color: #000; }
+/* BET CARDS */
+.bet-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 10px; transition: border-color 0.2s; position: relative; overflow: hidden; }
+.bet-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; }
+.bet-card.ganada::before { background: var(--green); } .bet-card.perdida::before { background: var(--red); } .bet-card.pendiente::before { background: var(--yellow); }
+.bet-card:hover { border-color: var(--border2); }
+.bet-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.bet-card-left { flex: 1; min-width: 0; }
+.bet-partido { font-family: var(--font-ui); font-size: 16px; font-weight: 700; letter-spacing: 0.5px; color: var(--text); margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bet-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+.sport-tag { font-family: var(--font-ui); font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; padding: 2px 8px; border-radius: 4px; }
+.tag-futbol { background: rgba(59,130,246,0.15); color: #60a5fa; border: 1px solid rgba(59,130,246,0.3); }
+.tag-nba { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+.tag-americano { background: rgba(168,85,247,0.15); color: #c084fc; border: 1px solid rgba(168,85,247,0.3); }
+.tag-virtuales { background: rgba(34,197,94,0.15); color: #4ade80; border: 1px solid rgba(34,197,94,0.3); }
+.bet-date { font-size: 12px; color: var(--text3); font-family: var(--font-ui); }
+.bet-type-tag { font-family: var(--font-ui); font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; background: var(--accent-dim); color: var(--accent); border: 1px solid rgba(232,160,32,0.3); }
+.status-badge { font-family: var(--font-ui); font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 3px 10px; border-radius: 4px; }
+.badge-ganada { background: var(--green-dim); color: var(--green); border: 1px solid rgba(34,197,94,0.3); }
+.badge-perdida { background: var(--red-dim); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+.badge-pendiente { background: var(--yellow-dim); color: var(--yellow); border: 1px solid rgba(234,179,8,0.3); }
+.bet-desc { font-size: 12px; color: var(--text2); background: var(--bg3); border-radius: 6px; padding: 7px 10px; margin: 8px 0; line-height: 1.5; border: 1px solid var(--border); }
+.bet-nums { display: flex; gap: 20px; flex-wrap: wrap; }
+.bet-num { display: flex; flex-direction: column; gap: 2px; }
+.bet-num-label { font-family: var(--font-ui); font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text3); }
+.bet-num-val { font-family: var(--font-display); font-size: 20px; letter-spacing: 1px; }
+.val-green { color: var(--green); } .val-red { color: var(--red); } .val-yellow { color: var(--yellow); } .val-default { color: var(--text); }
+.bet-img-thumb { width: 52px; height: 52px; border-radius: 8px; border: 1px solid var(--border2); background: var(--bg3); display: flex; align-items: center; justify-content: center; font-size: 20px; cursor: pointer; flex-shrink: 0; transition: border-color 0.2s; }
+.bet-img-thumb:hover { border-color: var(--accent); }
+.bet-actions { display: flex; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+.btn-sm { font-family: var(--font-ui); font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; padding: 4px 12px; border-radius: 6px; border: 1px solid var(--border2); background: none; color: var(--text3); cursor: pointer; transition: all 0.15s; }
+.btn-sm:hover { border-color: var(--accent); color: var(--accent); }
+/* BUTTONS */
+.btn-primary { font-family: var(--font-ui); font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; padding: 10px 20px; border-radius: 8px; border: none; background: var(--accent); color: #000; cursor: pointer; transition: background 0.15s, transform 0.1s; }
+.btn-primary:hover { background: var(--accent2); } .btn-primary:active { transform: scale(0.97); }
+.btn-outline { font-family: var(--font-ui); font-size: 13px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; padding: 10px 18px; border-radius: 8px; border: 1px solid var(--border2); background: none; color: var(--text2); cursor: pointer; transition: all 0.15s; }
+.btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+.btn-danger { font-family: var(--font-ui); font-size: 13px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; padding: 10px 18px; border-radius: 8px; border: 1px solid rgba(239,68,68,0.3); background: none; color: var(--red); cursor: pointer; transition: all 0.15s; }
+.btn-danger:hover { background: var(--red-dim); }
+/* TABLE */
+.table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+.bet-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 640px; }
+.bet-table thead th { background: var(--bg3); font-family: var(--font-ui); font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text3); padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+.bet-table tbody td { padding: 12px 14px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: middle; }
+.bet-table tbody tr:last-child td { border-bottom: none; }
+.bet-table tbody tr:hover td { background: var(--bg3); }
+.bet-table .num { font-family: var(--font-display); font-size: 16px; letter-spacing: 1px; }
+/* FORM */
+.upload-zone { border: 2px dashed var(--border2); border-radius: 14px; padding: 32px 24px; text-align: center; margin-bottom: 20px; transition: border-color 0.2s, background 0.2s; cursor: pointer; }
+.upload-zone:hover { border-color: var(--accent); background: var(--accent-dim); }
+.upload-icon { font-size: 36px; margin-bottom: 10px; display: block; }
+.upload-text { font-family: var(--font-ui); font-size: 14px; letter-spacing: 0.5px; color: var(--text2); margin-bottom: 14px; }
+.ai-reading-box { background: var(--bg3); border: 1px solid rgba(232,160,32,0.3); border-radius: 10px; padding: 14px 16px; margin-bottom: 18px; }
+.ai-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.ai-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: pulse 1.5s infinite; }
+@keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.3; } }
+.ai-label { font-family: var(--font-ui); font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+.ai-text { font-size: 13px; color: var(--text2); line-height: 1.6; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+@media (max-width: 500px) { .form-grid { grid-template-columns: 1fr; } }
+.form-field { display: flex; flex-direction: column; gap: 6px; }
+.form-label { font-family: var(--font-ui); font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text3); font-weight: 600; }
+.form-input, .form-select, .form-textarea { background: var(--bg3); border: 1px solid var(--border2); border-radius: 8px; padding: 9px 12px; font-size: 14px; font-family: var(--font-body); color: var(--text); transition: border-color 0.15s; outline: none; }
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent); }
+.form-textarea { resize: vertical; min-height: 72px; }
+.form-select { cursor: pointer; } .form-select option { background: var(--bg3); }
+.form-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+/* ESCALERA */
+.esc-wrap { max-width: 560px; margin: 0 auto; }
+.esc-header-block { text-align: center; margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+.esc-big-title { font-family: var(--font-display); font-size: 42px; letter-spacing: 4px; color: var(--accent); line-height: 1; margin-bottom: 4px; }
+.esc-subtitle { font-family: var(--font-ui); font-size: 13px; letter-spacing: 3px; text-transform: uppercase; color: var(--text3); }
+.esc-progress { background: var(--bg3); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 20px; display: flex; align-items: center; gap: 16px; }
+.esc-bar-wrap { flex: 1; }
+.esc-bar-label { font-family: var(--font-ui); font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text3); margin-bottom: 8px; }
+.esc-bar-track { height: 6px; background: var(--bg4); border-radius: 999px; overflow: hidden; }
+.esc-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--green)); transition: width 0.4s ease; }
+.esc-pct { font-family: var(--font-display); font-size: 28px; color: var(--accent); letter-spacing: 1px; white-space: nowrap; }
+.steps-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 20px; }
+.step-box { border: 1px solid var(--border2); border-radius: 10px; padding: 12px 6px; text-align: center; background: var(--bg2); transition: all 0.2s; }
+.step-num { font-family: var(--font-ui); font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--text3); margin-bottom: 6px; }
+.step-icon { font-size: 22px; line-height: 1; }
+.step-done { background: rgba(34,197,94,0.08); border-color: rgba(34,197,94,0.3); }
+.step-done .step-num { color: var(--green); }
+.step-current { background: var(--accent-dim2); border-color: var(--accent); box-shadow: 0 0 12px var(--accent-dim2); }
+.step-current .step-num { color: var(--accent); }
+.step-pending { opacity: 0.4; }
+.step-trophy { background: rgba(234,179,8,0.08); border-color: rgba(234,179,8,0.3); opacity: 1; }
+.esc-info-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 20px; }
+.esc-info-row { display: flex; justify-content: space-between; align-items: center; padding: 13px 16px; border-bottom: 1px solid var(--border); }
+.esc-info-row:last-child { border-bottom: none; }
+.esc-info-key { font-family: var(--font-ui); font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--text3); }
+.esc-info-val { font-family: var(--font-display); font-size: 18px; letter-spacing: 1px; }
+.esc-actions { display: flex; gap: 10px; }
+/* EMPTY */
+.empty-state { text-align: center; padding: 48px 24px; color: var(--text3); }
+.empty-icon { font-size: 40px; margin-bottom: 12px; display: block; }
+.empty-title { font-family: var(--font-display); font-size: 20px; letter-spacing: 2px; color: var(--text2); margin-bottom: 6px; }
+.empty-sub { font-size: 13px; }
+.divider { height: 1px; background: var(--border); margin: 20px 0; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <!-- LOGO SVG — Retos y Parlays -->
+      <div class="logo-svg-wrap">
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" width="48" height="48">
+          <!-- Shield background -->
+          <path d="M50 4 L88 18 L88 52 C88 72 70 88 50 96 C30 88 12 72 12 52 L12 18 Z" fill="#1a1a1a" stroke="#E8A020" stroke-width="2.5"/>
+          <!-- Shield inner stripes -->
+          <path d="M50 4 L88 18 L88 52 C88 72 70 88 50 96 C30 88 12 72 12 52 L12 18 Z" fill="none" stroke="#E8A020" stroke-width="1" opacity="0.3"/>
+          <line x1="50" y1="4" x2="50" y2="96" stroke="#333" stroke-width="1"/>
+          <!-- Soccer ball -->
+          <circle cx="50" cy="46" r="14" fill="#f0f0f0" stroke="#222" stroke-width="1"/>
+          <path d="M50 32 L54 38 L50 40 L46 38 Z" fill="#222"/>
+          <path d="M64 46 L58 42 L58 50 L62 52 Z" fill="#222"/>
+          <path d="M36 46 L42 42 L42 50 L38 52 Z" fill="#222"/>
+          <path d="M54 58 L50 55 L46 58 L48 52 L52 52 Z" fill="#222"/>
+          <!-- Basketball -->
+          <circle cx="34" cy="30" r="8" fill="#e05010" stroke="#111" stroke-width="0.8"/>
+          <path d="M27 27 Q34 22 41 27" fill="none" stroke="#111" stroke-width="0.8"/>
+          <path d="M27 33 Q34 38 41 33" fill="none" stroke="#111" stroke-width="0.8"/>
+          <line x1="34" y1="22" x2="34" y2="38" stroke="#111" stroke-width="0.8"/>
+          <!-- Football (americano) -->
+          <ellipse cx="66" cy="30" rx="8" ry="5.5" fill="#7b4a18" stroke="#111" stroke-width="0.8" transform="rotate(-25,66,30)"/>
+          <line x1="60" y1="26" x2="72" y2="34" stroke="#f0f0f0" stroke-width="0.8"/>
+          <line x1="62" y1="28.5" x2="64" y2="30.5" stroke="#f0f0f0" stroke-width="0.7"/>
+          <line x1="68" y1="29.5" x2="70" y2="31.5" stroke="#f0f0f0" stroke-width="0.7"/>
+          <!-- Hockey sticks crossed -->
+          <line x1="28" y1="70" x2="58" y2="40" stroke="#8B6914" stroke-width="3" stroke-linecap="round"/>
+          <line x1="72" y1="70" x2="42" y2="40" stroke="#8B6914" stroke-width="3" stroke-linecap="round"/>
+          <path d="M26 68 Q24 74 30 75 Q36 76 38 70" fill="#8B6914" stroke="none"/>
+          <path d="M74 68 Q76 74 70 75 Q64 76 62 70" fill="#8B6914" stroke="none"/>
+          <!-- Green banner -->
+          <path d="M22 75 L78 75 L82 82 L78 89 L22 89 L18 82 Z" fill="#1a7a2a"/>
+          <path d="M22 75 L78 75 L80 78 L78 81 L22 81 L20 78 Z" fill="#22a034"/>
+          <!-- Banner text: RETOS Y PARLAYS split -->
+          <text x="50" y="86" text-anchor="middle" font-family="'Bebas Neue', sans-serif" font-size="8.5" fill="white" letter-spacing="1">RETOS Y PARLAYS</text>
+          <!-- Star -->
+          <polygon points="50,64 52,70 58,70 53,74 55,80 50,76 45,80 47,74 42,70 48,70" fill="#E8A020" stroke="#c47a00" stroke-width="0.5"/>
+        </svg>
+      </div>
+      <div class="logo-text">
+        <span class="logo-title">Retos y Parlays</span>
+        <span class="logo-tagline" id="logo-tagline">Control de apuestas</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="lang-btn" id="langBtn" onclick="toggleLang()">EN</button>
+      <div class="user-pill" id="loginBtn" onclick="toggleLogin()">
+        <div class="user-dot" id="userDot"></div>
+        <span id="userLabel" data-es="Iniciar sesión" data-en="Sign in">Iniciar sesión</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BANNER -->
+<div class="top-banner">
+  <div class="top-banner-bg"></div>
+  <div class="top-banner-text" id="bannerText">Retos y Parlays</div>
+</div>
+
+<!-- NAV -->
+<div class="nav-wrap">
+  <div class="nav-inner">
+    <button class="nav-tab active" onclick="showTab('futbol',this)" data-es="Futbol" data-en="Soccer">
+      Futbol <span class="count" id="cnt-futbol">0</span>
+    </button>
+    <button class="nav-tab" onclick="showTab('nba',this)">
+      NBA <span class="count" id="cnt-nba">0</span>
+    </button>
+    <button class="nav-tab" onclick="showTab('americano',this)" data-es="Americano" data-en="Football">
+      Americano <span class="count" id="cnt-americano">0</span>
+    </button>
+    <button class="nav-tab" onclick="showTab('virtuales',this)" data-es="Virtuales" data-en="Virtuals">
+      Virtuales <span class="count" id="cnt-virtuales">0</span>
+    </button>
+    <button class="nav-tab" onclick="showTab('todas',this)" data-es="Todas las apuestas" data-en="All bets">
+      Todas las apuestas
+    </button>
+    <button class="nav-tab" onclick="showTab('escalera',this)" data-es="Reto Escalera 🏆" data-en="Ladder Challenge 🏆">
+      Reto Escalera 🏆
+    </button>
+    <button class="nav-tab" id="nuevaTabBtn" style="display:none;" onclick="showTab('nueva',this)" data-es="+ Nueva apuesta" data-en="+ New bet">
+      + Nueva apuesta
+    </button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- FUTBOL -->
+  <div id="tab-futbol" class="tab-content active">
+    <div id="stats-futbol" class="stats-row"></div>
+    <div class="section-header">
+      <span class="section-title" data-es="Apuestas — <span>Futbol</span>" data-en="Bets — <span>Soccer</span>">Apuestas — <span>Futbol</span></span>
+    </div>
+    <div class="filter-row" id="filters-futbol">
+      <button class="filter-btn active" onclick="filterBets('futbol','todas',this)" data-es="Todas" data-en="All">Todas</button>
+      <button class="filter-btn" onclick="filterBets('futbol','ganada',this)" data-es="Ganadas" data-en="Won">Ganadas</button>
+      <button class="filter-btn" onclick="filterBets('futbol','perdida',this)" data-es="Perdidas" data-en="Lost">Perdidas</button>
+      <button class="filter-btn" onclick="filterBets('futbol','pendiente',this)" data-es="Pendientes" data-en="Pending">Pendientes</button>
+    </div>
+    <div id="bets-futbol"></div>
+  </div>
+
+  <!-- NBA -->
+  <div id="tab-nba" class="tab-content">
+    <div id="stats-nba" class="stats-row"></div>
+    <div class="section-header">
+      <span class="section-title">Apuestas — <span>NBA</span></span>
+    </div>
+    <div class="filter-row" id="filters-nba">
+      <button class="filter-btn active" onclick="filterBets('nba','todas',this)" data-es="Todas" data-en="All">Todas</button>
+      <button class="filter-btn" onclick="filterBets('nba','ganada',this)" data-es="Ganadas" data-en="Won">Ganadas</button>
+      <button class="filter-btn" onclick="filterBets('nba','perdida',this)" data-es="Perdidas" data-en="Lost">Perdidas</button>
+      <button class="filter-btn" onclick="filterBets('nba','pendiente',this)" data-es="Pendientes" data-en="Pending">Pendientes</button>
+    </div>
+    <div id="bets-nba"></div>
+  </div>
+
+  <!-- AMERICANO -->
+  <div id="tab-americano" class="tab-content">
+    <div id="stats-americano" class="stats-row"></div>
+    <div class="section-header">
+      <span class="section-title" data-es="Apuestas — <span>Americano</span>" data-en="Bets — <span>Football</span>">Apuestas — <span>Americano</span></span>
+    </div>
+    <div class="filter-row" id="filters-americano">
+      <button class="filter-btn active" onclick="filterBets('americano','todas',this)" data-es="Todas" data-en="All">Todas</button>
+      <button class="filter-btn" onclick="filterBets('americano','ganada',this)" data-es="Ganadas" data-en="Won">Ganadas</button>
+      <button class="filter-btn" onclick="filterBets('americano','perdida',this)" data-es="Perdidas" data-en="Lost">Perdidas</button>
+      <button class="filter-btn" onclick="filterBets('americano','pendiente',this)" data-es="Pendientes" data-en="Pending">Pendientes</button>
+    </div>
+    <div id="bets-americano"></div>
+  </div>
+
+  <!-- VIRTUALES -->
+  <div id="tab-virtuales" class="tab-content">
+    <div id="stats-virtuales" class="stats-row"></div>
+    <div class="section-header">
+      <span class="section-title" data-es="Apuestas — <span>Virtuales</span>" data-en="Bets — <span>Virtuals</span>">Apuestas — <span>Virtuales</span></span>
+    </div>
+    <div class="filter-row" id="filters-virtuales">
+      <button class="filter-btn active" onclick="filterBets('virtuales','todas',this)" data-es="Todas" data-en="All">Todas</button>
+      <button class="filter-btn" onclick="filterBets('virtuales','ganada',this)" data-es="Ganadas" data-en="Won">Ganadas</button>
+      <button class="filter-btn" onclick="filterBets('virtuales','perdida',this)" data-es="Perdidas" data-en="Lost">Perdidas</button>
+      <button class="filter-btn" onclick="filterBets('virtuales','pendiente',this)" data-es="Pendientes" data-en="Pending">Pendientes</button>
+    </div>
+    <div id="bets-virtuales"></div>
+  </div>
+
+  <!-- TODAS -->
+  <div id="tab-todas" class="tab-content">
+    <div id="stats-todas" class="stats-row"></div>
+    <div class="section-header">
+      <span class="section-title" data-es="Todas las <span>Apuestas</span>" data-en="All <span>Bets</span>">Todas las <span>Apuestas</span></span>
+    </div>
+    <div class="filter-row" id="filters-todas">
+      <button class="filter-btn active" onclick="filterAll('todas',this)" data-es="Todas" data-en="All">Todas</button>
+      <button class="filter-btn" onclick="filterAll('futbol',this)" data-es="Futbol" data-en="Soccer">Futbol</button>
+      <button class="filter-btn" onclick="filterAll('nba',this)">NBA</button>
+      <button class="filter-btn" onclick="filterAll('americano',this)" data-es="Americano" data-en="Football">Americano</button>
+      <button class="filter-btn" onclick="filterAll('virtuales',this)" data-es="Virtuales" data-en="Virtuals">Virtuales</button>
+      <button class="filter-btn" onclick="filterAll('ganada',this)" data-es="Ganadas" data-en="Won">Ganadas</button>
+      <button class="filter-btn" onclick="filterAll('perdida',this)" data-es="Perdidas" data-en="Lost">Perdidas</button>
+    </div>
+    <div class="table-wrap">
+      <table class="bet-table">
+        <thead><tr>
+          <th data-es="Deporte" data-en="Sport">Deporte</th>
+          <th data-es="Partido" data-en="Match">Partido</th>
+          <th data-es="Fecha" data-en="Date">Fecha</th>
+          <th data-es="Tipo" data-en="Type">Tipo</th>
+          <th data-es="Momio" data-en="Odds">Momio</th>
+          <th data-es="Apostado" data-en="Staked">Apostado</th>
+          <th data-es="Ganancia" data-en="Profit">Ganancia</th>
+          <th data-es="Estado" data-en="Status">Estado</th>
+        </tr></thead>
+        <tbody id="all-bets-tbody"></tbody>
+      </table>
+    </div>
+    <div id="all-empty" class="empty-state" style="display:none;">
+      <span class="empty-icon">📋</span>
+      <div class="empty-title" data-es="Sin apuestas aún" data-en="No bets yet">Sin apuestas aún</div>
+      <div class="empty-sub" data-es="Agrega tu primera apuesta desde cualquier pestaña de deporte" data-en="Add your first bet from any sport tab">Agrega tu primera apuesta desde cualquier pestaña de deporte</div>
+    </div>
+  </div>
+
+  <!-- ESCALERA -->
+  <div id="tab-escalera" class="tab-content">
+    <div class="esc-wrap">
+      <div class="esc-header-block">
+        <div class="esc-big-title" data-es="RETO ESCALERA" data-en="LADDER CHALLENGE">RETO ESCALERA</div>
+        <div class="esc-subtitle" data-es="10 victorias consecutivas" data-en="10 consecutive wins">10 victorias consecutivas</div>
+      </div>
+      <div class="esc-progress">
+        <div class="esc-bar-wrap">
+          <div class="esc-bar-label" data-es="Progreso del reto" data-en="Challenge progress">Progreso del reto</div>
+          <div class="esc-bar-track"><div class="esc-bar-fill" id="escBarFill" style="width:0%"></div></div>
+        </div>
+        <div class="esc-pct" id="escPct">0/10</div>
+      </div>
+      <div class="steps-grid" id="stepsGrid"></div>
+      <div class="esc-info-card">
+        <div class="esc-info-row">
+          <span class="esc-info-key" data-es="Pasos completados" data-en="Steps completed">Pasos completados</span>
+          <span class="esc-info-val val-green" id="escCompleted">0 / 10</span>
+        </div>
+        <div class="esc-info-row">
+          <span class="esc-info-key" data-es="Racha actual" data-en="Current streak">Racha actual</span>
+          <span class="esc-info-val val-green" id="escRacha">0</span>
+        </div>
+        <div class="esc-info-row">
+          <span class="esc-info-key" data-es="Mejor racha histórica" data-en="Best streak ever">Mejor racha histórica</span>
+          <span class="esc-info-val val-default" id="escBest">0</span>
+        </div>
+        <div class="esc-info-row">
+          <span class="esc-info-key" data-es="Estado" data-en="Status">Estado</span>
+          <span class="esc-info-val" id="escStatus" style="color:var(--text3);">En espera</span>
+        </div>
+        <div class="esc-info-row">
+          <span class="esc-info-key" data-es="Regla" data-en="Rule">Regla</span>
+          <span style="font-size:12px;color:var(--text3);font-family:var(--font-body);" data-es="Si pierdes, el contador regresa a 0" data-en="If you lose, counter resets to 0">Si pierdes, el contador regresa a 0</span>
+        </div>
+      </div>
+      <div id="escWinMsg" style="display:none; text-align:center; padding:20px; background:rgba(34,197,94,0.08); border:1px solid rgba(34,197,94,0.3); border-radius:12px; margin-bottom:20px;">
+        <div style="font-family:var(--font-display);font-size:36px;letter-spacing:3px;color:var(--green);" data-es="RETO COMPLETADO" data-en="CHALLENGE COMPLETE">RETO COMPLETADO</div>
+        <div style="font-size:14px;color:var(--text2);margin-top:6px;">10/10 🏆</div>
+      </div>
+      <div class="esc-actions" id="escActions">
+        <button class="btn-primary" onclick="escRegistrar('win')" data-es="✓ Registrar victoria" data-en="✓ Record win">✓ Registrar victoria</button>
+        <button class="btn-outline" onclick="escRegistrar('lose')" data-es="✗ Registrar derrota" data-en="✗ Record loss">✗ Registrar derrota</button>
+        <button class="btn-danger" onclick="escReset()" data-es="Resetear reto" data-en="Reset challenge">Resetear reto</button>
+      </div>
+      <div class="divider"></div>
+      <div style="font-family:var(--font-ui);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);margin-bottom:12px;" data-es="Historial del reto" data-en="Challenge history">Historial del reto</div>
+      <div id="escHistorial" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+    </div>
+  </div>
+
+  <!-- NUEVA APUESTA -->
+  <div id="tab-nueva" class="tab-content">
+    <div class="section-header">
+      <span class="section-title" data-es="Nueva <span>Apuesta</span>" data-en="New <span>Bet</span>">Nueva <span>Apuesta</span></span>
+    </div>
+    <div class="upload-zone" onclick="document.getElementById('fileInput').click()">
+      <span class="upload-icon">📷</span>
+      <div class="upload-text" data-es="Sube la foto del ticket — la IA lee los datos automáticamente" data-en="Upload ticket photo — AI reads data automatically">Sube la foto del ticket — la IA lee los datos automáticamente</div>
+      <button class="btn-primary" onclick="event.stopPropagation();document.getElementById('fileInput').click()" data-es="Seleccionar imagen" data-en="Select image">Seleccionar imagen</button>
+      <input type="file" id="fileInput" accept="image/*" style="display:none;" onchange="handleImageUpload(event)"/>
+    </div>
+    <div id="aiPreview" style="display:none;">
+      <div style="display:flex;gap:12px;margin-bottom:16px;align-items:flex-start;">
+        <img id="previewImg" style="width:80px;height:80px;object-fit:cover;border-radius:8px;border:1px solid var(--border2);"/>
+        <div class="ai-reading-box" style="flex:1;">
+          <div class="ai-header">
+            <div class="ai-dot" id="aiDot"></div>
+            <span class="ai-label" id="aiLabelText" data-es="IA analizando imagen..." data-en="AI analyzing image...">IA analizando imagen...</span>
+          </div>
+          <div class="ai-text" id="aiResult" data-es="Procesando..." data-en="Processing...">Procesando...</div>
+        </div>
+      </div>
+    </div>
+    <div style="margin-bottom:12px;">
+      <div class="form-field">
+        <label class="form-label" data-es="Descripción (auto-generada, editable)" data-en="Description (auto-generated, editable)">Descripción (auto-generada, editable)</label>
+        <textarea class="form-textarea" id="f-desc"></textarea>
+      </div>
+    </div>
+    <div class="form-grid">
+      <div class="form-field">
+        <label class="form-label" data-es="Deporte" data-en="Sport">Deporte</label>
+        <select class="form-select" id="f-sport">
+          <option value="futbol" data-es="Futbol" data-en="Soccer">Futbol</option>
+          <option value="nba">NBA</option>
+          <option value="americano" data-es="Americano" data-en="Football">Americano</option>
+          <option value="virtuales" data-es="Virtuales" data-en="Virtuals">Virtuales</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label class="form-label" data-es="Tipo" data-en="Type">Tipo</label>
+        <select class="form-select" id="f-tipo">
+          <option value="Pre-partido" data-es="Pre-partido" data-en="Pre-match">Pre-partido</option>
+          <option value="Live">Live</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label class="form-label" data-es="Partido" data-en="Match">Partido</label>
+        <input class="form-input" id="f-partido" placeholder="Ej: Real Madrid vs Barcelona"/>
+      </div>
+      <div class="form-field">
+        <label class="form-label" data-es="Fecha" data-en="Date">Fecha</label>
+        <input class="form-input" type="date" id="f-fecha"/>
+      </div>
+      <div class="form-field">
+        <label class="form-label" data-es="Momio / Cuota" data-en="Odds">Momio / Cuota</label>
+        <input class="form-input" id="f-momio" type="number" step="0.01" placeholder="1.85"/>
+      </div>
+      <div class="form-field">
+        <label class="form-label" data-es="Cantidad apostada ($)" data-en="Amount staked ($)">Cantidad apostada ($)</label>
+        <input class="form-input" id="f-monto" type="number" step="0.01" placeholder="200"/>
+      </div>
+      <div class="form-field">
+        <label class="form-label" data-es="Ganancia / Retorno ($)" data-en="Profit / Return ($)">Ganancia / Retorno ($)</label>
+        <input class="form-input" id="f-ganancia" type="number" step="0.01" placeholder="170"/>
+      </div>
+      <div class="form-field">
+        <label class="form-label" data-es="Resultado" data-en="Result">Resultado</label>
+        <select class="form-select" id="f-resultado">
+          <option value="pendiente" data-es="Pendiente" data-en="Pending">Pendiente</option>
+          <option value="ganada" data-es="Ganada" data-en="Won">Ganada</option>
+          <option value="perdida" data-es="Perdida" data-en="Lost">Perdida</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn-primary" onclick="saveBet()" data-es="Guardar apuesta" data-en="Save bet">Guardar apuesta</button>
+      <button class="btn-outline" onclick="clearForm()" data-es="Limpiar" data-en="Clear">Limpiar</button>
+      <button class="btn-outline" onclick="showTab('futbol',document.querySelector('.nav-tab'))" data-es="Cancelar" data-en="Cancel">Cancelar</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- EDIT MODAL -->
+<div id="editModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:200;align-items:center;justify-content:center;padding:16px;">
+  <div style="background:var(--bg2);border:1px solid var(--border2);border-radius:16px;padding:24px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+      <span style="font-family:var(--font-display);font-size:22px;letter-spacing:2px;" data-es="Editar <span style='color:var(--accent)'>Apuesta</span>" data-en="Edit <span style='color:var(--accent)'>Bet</span>">Editar <span style="color:var(--accent)">Apuesta</span></span>
+      <button onclick="closeEdit()" style="background:none;border:none;color:var(--text3);font-size:22px;cursor:pointer;">✕</button>
+    </div>
+    <div class="form-field" style="margin-bottom:12px;">
+      <label class="form-label" data-es="Descripción" data-en="Description">Descripción</label>
+      <textarea class="form-textarea" id="e-desc"></textarea>
+    </div>
+    <div class="form-grid">
+      <div class="form-field"><label class="form-label" data-es="Deporte" data-en="Sport">Deporte</label>
+        <select class="form-select" id="e-sport">
+          <option value="futbol" data-es="Futbol" data-en="Soccer">Futbol</option>
+          <option value="nba">NBA</option>
+          <option value="americano" data-es="Americano" data-en="Football">Americano</option>
+          <option value="virtuales" data-es="Virtuales" data-en="Virtuals">Virtuales</option>
+        </select>
+      </div>
+      <div class="form-field"><label class="form-label" data-es="Tipo" data-en="Type">Tipo</label>
+        <select class="form-select" id="e-tipo">
+          <option value="Pre-partido" data-es="Pre-partido" data-en="Pre-match">Pre-partido</option>
+          <option value="Live">Live</option>
+        </select>
+      </div>
+      <div class="form-field"><label class="form-label" data-es="Partido" data-en="Match">Partido</label><input class="form-input" id="e-partido"/></div>
+      <div class="form-field"><label class="form-label" data-es="Fecha" data-en="Date">Fecha</label><input class="form-input" type="date" id="e-fecha"/></div>
+      <div class="form-field"><label class="form-label" data-es="Momio" data-en="Odds">Momio</label><input class="form-input" id="e-momio" type="number" step="0.01"/></div>
+      <div class="form-field"><label class="form-label" data-es="Apostado ($)" data-en="Staked ($)">Apostado ($)</label><input class="form-input" id="e-monto" type="number" step="0.01"/></div>
+      <div class="form-field"><label class="form-label" data-es="Ganancia ($)" data-en="Profit ($)">Ganancia ($)</label><input class="form-input" id="e-ganancia" type="number" step="0.01"/></div>
+      <div class="form-field"><label class="form-label" data-es="Resultado" data-en="Result">Resultado</label>
+        <select class="form-select" id="e-resultado">
+          <option value="pendiente" data-es="Pendiente" data-en="Pending">Pendiente</option>
+          <option value="ganada" data-es="Ganada" data-en="Won">Ganada</option>
+          <option value="perdida" data-es="Perdida" data-en="Lost">Perdida</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn-primary" onclick="saveEdit()" data-es="Guardar cambios" data-en="Save changes">Guardar cambios</button>
+      <button class="btn-outline" onclick="closeEdit()" data-es="Cancelar" data-en="Cancel">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== STATE =====
+let bets = JSON.parse(localStorage.getItem('rp_bets') || '[]');
+let escData = JSON.parse(localStorage.getItem('rp_esc') || JSON.stringify({steps:0,best:0,historial:[]}));
+let isLoggedIn = false;
+let lang = 'es';
+const ADMIN_PASS = 'retos2024';
+let editingId = null;
+let currentImg = null;
+
+// ===== LANG SYSTEM =====
+function toggleLang() {
+  lang = lang === 'es' ? 'en' : 'es';
+  document.getElementById('langBtn').textContent = lang === 'es' ? 'EN' : 'ES';
+  applyLang();
+  renderAll();
+}
+
+function t(es, en) { return lang === 'es' ? es : en; }
+
+function applyLang() {
+  // Elements with data-es / data-en
+  document.querySelectorAll('[data-es]').forEach(el => {
+    const val = lang === 'es' ? el.getAttribute('data-es') : el.getAttribute('data-en');
+    if (val) el.innerHTML = val;
+  });
+  // logo tagline
+  document.getElementById('logo-tagline').textContent = lang === 'es' ? 'Control de apuestas' : 'Bet tracker';
+  // nav tab counts — re-set text nodes without touching count spans
+  updateNavLabels();
+  // dynamic content in stats cards
+  renderAll();
+}
+
+function updateNavLabels() {
+  const tabs = document.querySelectorAll('.nav-tab');
+  tabs.forEach(tab => {
+    const es = tab.getAttribute('data-es');
+    const en = tab.getAttribute('data-en');
+    if (!es) return;
+    const count = tab.querySelector('.count');
+    const txt = lang === 'es' ? es : en;
+    tab.childNodes[0].textContent = txt.replace(/🏆/g,'').trim() + ' ';
+    // trophy emoji
+    if (txt.includes('🏆') && !tab.querySelector('.trophy-icon')) {
+      const span = document.createElement('span');
+      span.className = 'trophy-icon';
+      span.textContent = '🏆';
+      tab.insertBefore(span, count);
+    }
+  });
+}
+
+// ===== LOGIN =====
+function toggleLogin() {
+  if (isLoggedIn) { isLoggedIn = false; updateLoginUI(); return; }
+  const p = prompt(t('Contraseña de administrador:','Admin password:'));
+  if (p === ADMIN_PASS) { isLoggedIn = true; updateLoginUI(); }
+  else if (p !== null) alert(t('Contraseña incorrecta','Wrong password'));
+}
+function updateLoginUI() {
+  document.getElementById('userDot').style.background = isLoggedIn ? 'var(--green)' : 'var(--text3)';
+  document.getElementById('userDot').style.boxShadow = isLoggedIn ? '0 0 6px var(--green)' : 'none';
+  document.getElementById('userLabel').textContent = isLoggedIn ? t('Admin — Jesús','Admin — Jesús') : t('Iniciar sesión','Sign in');
+  document.getElementById('nuevaTabBtn').style.display = isLoggedIn ? 'block' : 'none';
+  renderAll();
+}
+
+// ===== TABS =====
+function showTab(name, btn) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (name !== 'nueva') renderAll();
+}
+
+// ===== RENDER HELPERS =====
+function sportClass(s) { return {futbol:'tag-futbol',nba:'tag-nba',americano:'tag-americano',virtuales:'tag-virtuales'}[s]||'tag-futbol'; }
+function sportLabel(s) {
+  const map = {
+    futbol: t('Futbol','Soccer'), nba:'NBA',
+    americano: t('Americano','Football'), virtuales: t('Virtuales','Virtuals')
+  };
+  return map[s] || s;
+}
+function statusBadge(r) {
+  if (r==='ganada') return `<span class="status-badge badge-ganada">${t('Ganada','Won')}</span>`;
+  if (r==='perdida') return `<span class="status-badge badge-perdida">${t('Perdida','Lost')}</span>`;
+  return `<span class="status-badge badge-pendiente">${t('Pendiente','Pending')}</span>`;
+}
+function fmtDate(d) { if (!d) return '—'; const p=d.split('-'); return p[2]+'/'+p[1]+'/'+p[0].slice(2); }
+function fmtMoney(n) { if (!n && n!==0) return '—'; return '$'+parseFloat(n).toFixed(2); }
+function gainClass(b) { if(b.resultado==='ganada') return 'val-green'; if(b.resultado==='perdida') return 'val-red'; return 'val-yellow'; }
+function gainLabel(b) {
+  if(b.resultado==='ganada') return '+'+fmtMoney(b.ganancia);
+  if(b.resultado==='perdida') return '-'+fmtMoney(b.monto);
+  return '?'+fmtMoney(b.ganancia);
+}
+
+function renderBetCard(b) {
+  const editBtns = isLoggedIn ? `<div class="bet-actions">
+    <button class="btn-sm" onclick="openEdit('${b.id}')">${t('Editar','Edit')}</button>
+    <button class="btn-sm" style="color:var(--red);border-color:rgba(239,68,68,0.3);" onclick="deleteBet('${b.id}')">${t('Eliminar','Delete')}</button>
+  </div>` : '';
+  const imgSection = b.img
+    ? `<div class="bet-img-thumb" onclick="viewImg('${b.id}')"><img src="${b.img}" style="width:100%;height:100%;object-fit:cover;border-radius:8px;"/></div>`
+    : `<div class="bet-img-thumb">🖼</div>`;
+  return `<div class="bet-card ${b.resultado}" id="bc-${b.id}">
+    <div class="bet-card-top">
+      <div class="bet-card-left">
+        <div class="bet-partido">${b.partido||'—'}</div>
+        <div class="bet-meta">
+          <span class="sport-tag ${sportClass(b.sport)}">${sportLabel(b.sport)}</span>
+          <span class="bet-date">${fmtDate(b.fecha)}</span>
+          <span class="bet-type-tag">${b.tipo||'Pre-partido'}</span>
+          ${statusBadge(b.resultado)}
+        </div>
+        ${b.desc?`<div class="bet-desc">${b.desc}</div>`:''}
+        <div class="bet-nums">
+          <div class="bet-num"><span class="bet-num-label">${t('Momio','Odds')}</span><span class="bet-num-val val-default">${b.momio||'—'}</span></div>
+          <div class="bet-num"><span class="bet-num-label">${t('Apostado','Staked')}</span><span class="bet-num-val val-default">${fmtMoney(b.monto)}</span></div>
+          <div class="bet-num"><span class="bet-num-label">${t('Ganancia','Profit')}</span><span class="bet-num-val ${gainClass(b)}">${gainLabel(b)}</span></div>
+        </div>
+      </div>
+      ${imgSection}
+    </div>
+    ${editBtns}
+  </div>`;
+}
+
+function calcStats(list) {
+  let balance=0;
+  const g=list.filter(b=>b.resultado==='ganada');
+  const p=list.filter(b=>b.resultado==='perdida');
+  list.forEach(b=>{ if(b.resultado==='ganada') balance+=parseFloat(b.ganancia||0); if(b.resultado==='perdida') balance-=parseFloat(b.monto||0); });
+  return {total:list.length,ganadas:g.length,perdidas:p.length,balance};
+}
+
+function renderStats(id, list) {
+  const s=calcStats(list);
+  const pos=s.balance>=0;
+  document.getElementById(id).innerHTML=`
+    <div class="stat-card s-total"><div class="stat-label">${t('Total apuestas','Total bets')}</div><div class="stat-val neutral">${s.total}</div></div>
+    <div class="stat-card s-win"><div class="stat-label">${t('Ganadas','Won')}</div><div class="stat-val win">${s.ganadas}</div></div>
+    <div class="stat-card s-lose"><div class="stat-label">${t('Perdidas','Lost')}</div><div class="stat-val lose">${s.perdidas}</div></div>
+    <div class="stat-card s-balance"><div class="stat-label">${t('Balance','Balance')}</div><div class="stat-val ${pos?'balance-pos':'balance-neg'}">${pos?'+':''}$${Math.abs(s.balance).toFixed(0)}</div></div>
+  `;
+}
+
+let sportFilters={futbol:'todas',nba:'todas',americano:'todas',virtuales:'todas'};
+
+function filterBets(sport,f,btn) {
+  sportFilters[sport]=f;
+  document.querySelectorAll(`#filters-${sport} .filter-btn`).forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  renderBetsForSport(sport);
+}
+
+function renderBetsForSport(sport) {
+  const all=bets.filter(b=>b.sport===sport);
+  const f=sportFilters[sport];
+  const filtered=f==='todas'?all:all.filter(b=>b.resultado===f);
+  document.getElementById('cnt-'+sport).textContent=all.length;
+  renderStats('stats-'+sport,all);
+  const container=document.getElementById('bets-'+sport);
+  if(filtered.length===0) {
+    container.innerHTML=`<div class="empty-state"><span class="empty-icon">⚽</span><div class="empty-title">${t('Sin apuestas','No bets')}</div><div class="empty-sub">${isLoggedIn?t('Haz clic en "+ Nueva apuesta" para agregar.','Click "+ New bet" to add one.'):t('Aún no hay apuestas aquí.','No bets recorded here yet.')}</div></div>`;
+  } else {
+    container.innerHTML=filtered.map(renderBetCard).join('');
+  }
+}
+
+let allFilter='todas';
+function filterAll(f,btn) {
+  allFilter=f;
+  document.querySelectorAll('#filters-todas .filter-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  renderAllBets();
+}
+
+function renderAllBets() {
+  let list=bets;
+  if(allFilter==='ganada'||allFilter==='perdida') list=bets.filter(b=>b.resultado===allFilter);
+  else if(['futbol','nba','americano','virtuales'].includes(allFilter)) list=bets.filter(b=>b.sport===allFilter);
+  renderStats('stats-todas',bets);
+  const tbody=document.getElementById('all-bets-tbody');
+  const empty=document.getElementById('all-empty');
+  if(list.length===0){ tbody.innerHTML=''; empty.style.display='block'; }
+  else {
+    empty.style.display='none';
+    tbody.innerHTML=list.map(b=>`<tr>
+      <td><span class="sport-tag ${sportClass(b.sport)}">${sportLabel(b.sport)}</span></td>
+      <td>${b.partido||'—'}</td>
+      <td>${fmtDate(b.fecha)}</td>
+      <td><span class="bet-type-tag">${b.tipo||'—'}</span></td>
+      <td class="num">${b.momio||'—'}</td>
+      <td class="num">${fmtMoney(b.monto)}</td>
+      <td class="num ${gainClass(b)}">${gainLabel(b)}</td>
+      <td>${statusBadge(b.resultado)}</td>
+    </tr>`).join('');
+  }
+}
+
+function renderAll() {
+  ['futbol','nba','americano','virtuales'].forEach(renderBetsForSport);
+  renderAllBets();
+  renderEscalera();
+}
+
+// ===== SAVE / DELETE =====
+function saveBet() {
+  if(!isLoggedIn){alert(t('Inicia sesión para agregar apuestas','Sign in to add bets'));return;}
+  const partido=document.getElementById('f-partido').value.trim();
+  if(!partido){alert(t('Ingresa el nombre del partido','Enter the match name'));return;}
+  const bet={
+    id:'bet_'+Date.now(),
+    sport:document.getElementById('f-sport').value,
+    tipo:document.getElementById('f-tipo').value,
+    partido, fecha:document.getElementById('f-fecha').value,
+    momio:document.getElementById('f-momio').value,
+    monto:document.getElementById('f-monto').value,
+    ganancia:document.getElementById('f-ganancia').value,
+    resultado:document.getElementById('f-resultado').value,
+    desc:document.getElementById('f-desc').value.trim(),
+    img:currentImg||null,
+  };
+  bets.unshift(bet);
+  localStorage.setItem('rp_bets',JSON.stringify(bets));
+  clearForm();
+  showTab(bet.sport,document.querySelector('.nav-tab'));
+  renderAll();
+}
+
+function clearForm() {
+  ['f-partido','f-fecha','f-momio','f-monto','f-ganancia','f-desc'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-resultado').value='pendiente';
+  document.getElementById('aiPreview').style.display='none';
+  currentImg=null; document.getElementById('fileInput').value='';
+}
+
+function deleteBet(id) {
+  if(!isLoggedIn) return;
+  if(!confirm(t('¿Eliminar esta apuesta?','Delete this bet?'))) return;
+  bets=bets.filter(b=>b.id!==id);
+  localStorage.setItem('rp_bets',JSON.stringify(bets));
+  renderAll();
+}
+
+// ===== EDIT =====
+function openEdit(id) {
+  if(!isLoggedIn) return;
+  const b=bets.find(x=>x.id===id); if(!b) return;
+  editingId=id;
+  ['sport','tipo','partido','fecha','momio','monto','ganancia','resultado','desc'].forEach(k=>{
+    const el=document.getElementById('e-'+k); if(el) el.value=b[k]||'';
+  });
+  document.getElementById('editModal').style.display='flex';
+}
+function closeEdit(){document.getElementById('editModal').style.display='none';editingId=null;}
+function saveEdit() {
+  if(!editingId) return;
+  const i=bets.findIndex(b=>b.id===editingId); if(i<0) return;
+  ['sport','tipo','partido','fecha','momio','monto','ganancia','resultado','desc'].forEach(k=>{
+    const el=document.getElementById('e-'+k); if(el) bets[i][k]=el.value;
+  });
+  localStorage.setItem('rp_bets',JSON.stringify(bets));
+  closeEdit(); renderAll();
+}
+
+// ===== IMAGE + AI =====
+function handleImageUpload(event) {
+  const file=event.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=async function(e){
+    currentImg=e.target.result;
+    document.getElementById('previewImg').src=currentImg;
+    document.getElementById('aiPreview').style.display='flex';
+    document.getElementById('aiLabelText').textContent=t('IA analizando imagen...','AI analyzing image...');
+    document.getElementById('aiResult').textContent=t('Procesando...','Processing...');
+    document.getElementById('aiDot').style.animationPlayState='running';
+    await analyzeWithAI(currentImg);
+  };
+  reader.readAsDataURL(file);
+}
+
+async function analyzeWithAI(base64) {
+  try {
+    const b64=base64.split(',')[1], mt=base64.split(';')[0].split(':')[1];
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514', max_tokens:1000,
+        messages:[{role:'user',content:[
+          {type:'image',source:{type:'base64',media_type:mt,data:b64}},
+          {type:'text',text:`Analiza este ticket de apuesta deportiva. Responde SOLO con JSON válido sin backticks:
+{"partido":"equipos","fecha":"YYYY-MM-DD o null","momio":"número","monto":"número","ganancia":"número","tipo":"Pre-partido o Live","deporte":"futbol/nba/americano/virtuales","seleccion":"selección apostada","descripcion":"descripción breve en 1-2 oraciones"}`}
+        ]}]
+      })
+    });
+    const data=await res.json();
+    let parsed={};
+    try{ parsed=JSON.parse((data.content.find(c=>c.type==='text')?.text||'{}').replace(/```json|```/g,'').trim()); }catch{}
+    document.getElementById('aiLabelText').textContent=t('IA detectó estos datos — revisa y corrige:','AI detected these fields — review and edit:');
+    document.getElementById('aiDot').style.animation='none';
+    document.getElementById('aiDot').style.background='var(--green)';
+    document.getElementById('aiDot').style.boxShadow='0 0 6px var(--green)';
+    const s=[];
+    if(parsed.partido) s.push(`${t('Partido','Match')}: ${parsed.partido}`);
+    if(parsed.seleccion) s.push(`${t('Selección','Pick')}: ${parsed.seleccion}`);
+    if(parsed.momio) s.push(`${t('Momio','Odds')}: ${parsed.momio}`);
+    if(parsed.monto) s.push(`${t('Apostado','Staked')}: $${parsed.monto}`);
+    document.getElementById('aiResult').textContent=s.join(' · ')||t('No se pudo leer — llena manualmente.','Could not read — fill manually.');
+    if(parsed.partido) document.getElementById('f-partido').value=parsed.partido;
+    if(parsed.fecha) document.getElementById('f-fecha').value=parsed.fecha;
+    if(parsed.momio) document.getElementById('f-momio').value=parsed.momio;
+    if(parsed.monto) document.getElementById('f-monto').value=parsed.monto;
+    if(parsed.ganancia) document.getElementById('f-ganancia').value=parsed.ganancia;
+    if(parsed.tipo) document.getElementById('f-tipo').value=parsed.tipo;
+    if(parsed.deporte&&['futbol','nba','americano','virtuales'].includes(parsed.deporte)) document.getElementById('f-sport').value=parsed.deporte;
+    if(parsed.descripcion) document.getElementById('f-desc').value=parsed.descripcion;
+  } catch {
+    document.getElementById('aiResult').textContent=t('Error al analizar — llena manualmente.','Error analyzing — fill manually.');
+    document.getElementById('aiDot').style.animation='none';
+    document.getElementById('aiDot').style.background='var(--red)';
+  }
+}
+
+function viewImg(id){ const b=bets.find(x=>x.id===id); if(b&&b.img){const w=window.open();w.document.write(`<img src="${b.img}" style="max-width:100%;max-height:100vh;"/>`);} }
+
+// ===== ESCALERA =====
+function renderEscalera() {
+  const d=escData, steps=d.steps||0, best=d.best||0;
+  document.getElementById('escBarFill').style.width=(steps/10*100)+'%';
+  document.getElementById('escPct').textContent=steps+'/10';
+  document.getElementById('escCompleted').textContent=steps+' / 10';
+  document.getElementById('escRacha').textContent=steps+' '+(lang==='es'?'seguidas':'in a row');
+  document.getElementById('escBest').textContent=best;
+  const states_es=['En espera','En curso','En curso','En curso','En curso','Mitad del camino','En curso','En curso','En curso','Casi listo...','🏆 COMPLETADO'];
+  const states_en=['Waiting','In progress','In progress','In progress','In progress','Halfway there','In progress','In progress','In progress','Almost there...','🏆 COMPLETE'];
+  const states=lang==='es'?states_es:states_en;
+  document.getElementById('escStatus').textContent=states[steps]||'';
+  document.getElementById('escStatus').style.color=steps===10?'var(--green)':steps>0?'var(--accent)':'var(--text3)';
+  document.getElementById('escWinMsg').style.display=steps>=10?'block':'none';
+  document.getElementById('escActions').style.display=isLoggedIn?'flex':'none';
+  const grid=document.getElementById('stepsGrid');
+  let html='';
+  for(let i=1;i<=10;i++){
+    const stepLbl=t('Paso','Step')+' '+i;
+    if(i===10) html+=`<div class="step-box step-trophy"><div class="step-num">${stepLbl}</div><div class="step-icon">🏆</div></div>`;
+    else if(i<steps) html+=`<div class="step-box step-done"><div class="step-num">${stepLbl}</div><div class="step-icon" style="color:var(--green);">✓</div></div>`;
+    else if(i===steps&&steps<10) html+=`<div class="step-box step-current"><div class="step-num">${stepLbl}</div><div class="step-icon" style="color:var(--accent);">→</div></div>`;
+    else html+=`<div class="step-box step-pending"><div class="step-num">${stepLbl}</div><div class="step-icon" style="color:var(--text3);">○</div></div>`;
+  }
+  grid.innerHTML=html;
+  document.getElementById('escHistorial').innerHTML=(d.historial||[]).map(h=>
+    `<span style="font-family:var(--font-ui);font-size:11px;padding:3px 8px;border-radius:4px;${h==='W'?'background:var(--green-dim);color:var(--green);border:1px solid rgba(34,197,94,0.3);':'background:var(--red-dim);color:var(--red);border:1px solid rgba(239,68,68,0.3);'}">${h==='W'?t('Victoria','Win'):t('Derrota','Loss')}</span>`
+  ).join('');
+}
+
+function escRegistrar(type) {
+  if(!isLoggedIn) return;
+  if(type==='win'){
+    escData.steps=(escData.steps||0)+1; if(escData.steps>10) escData.steps=10;
+    if(escData.steps>(escData.best||0)) escData.best=escData.steps;
+    (escData.historial=escData.historial||[]).push('W');
+  } else {
+    (escData.historial=escData.historial||[]).push('L');
+    escData.steps=0;
+  }
+  localStorage.setItem('rp_esc',JSON.stringify(escData));
+  renderEscalera();
+}
+
+function escReset() {
+  if(!isLoggedIn) return;
+  if(!confirm(t('¿Resetear el reto escalera desde cero?','Reset the ladder challenge?'))) return;
+  escData={steps:0,best:escData.best||0,historial:[]};
+  localStorage.setItem('rp_esc',JSON.stringify(escData));
+  renderEscalera();
+}
+
+// ===== INIT =====
+document.getElementById('f-fecha').value=new Date().toISOString().split('T')[0];
+renderAll();
+</script>
+</body>
+</html>
